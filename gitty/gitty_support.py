@@ -17,6 +17,11 @@ def setup(context):
     if 'git_api' not in context:
         context['executor'] = CommandExecutor()
         context['git_api'] = GitAPI(context["executor"])
+
+    # every command needs a git working tree - say so plainly instead of failing later
+    if not context['git_api'].is_inside_work_tree(context):
+        sys.exit('gitty: not inside a git working tree - run it from a git repository')
+
     grc_config = {
         'trunk': 'master',
         'task_prefix': 'tasks',
