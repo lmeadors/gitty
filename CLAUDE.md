@@ -50,6 +50,10 @@ Tests need gitty installed in the active Python (`pip3 install --editable .`): `
 
 `.claude/settings.json` runs two PostToolUse hooks on `.py` edits (scripts in `.claude/hooks/`): a `py_compile` syntax check and the full unittest suite. Both report back via exit 2, so a failing suite after your edit means you broke something — the suite passes on clean `master`.
 
+A PreToolUse hook (`guard-setup-version.py`) blocks edits that change the `version=` line in the root `setup.py`: versions are set by `gitty r`, and the release workflow requires tag == version. Resolve version-line merge conflicts with `git checkout --ours/--theirs setup.py`.
+
+Releases: `/release` (`.claude/skills/release/`) walks a release from preflight to PyPI approval and merge-back.
+
 ## Memory & error tracking
 
 This repo tracks its own memory and error log in-repo instead of the global `~/.claude/.../memory/` auto-memory system:
