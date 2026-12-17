@@ -1,7 +1,7 @@
 import os
 from unittest import TestCase
 
-from gitty import command_setup
+from gitty import command_setup, setup
 
 
 class MockGitApi:
@@ -52,3 +52,12 @@ class TestCommand(TestCase):
         }
         command_setup(context)
         # print(context)
+
+    def test_setup_exits_cleanly_outside_a_git_work_tree(self):
+        class NotARepoGitApi(MockGitApi):
+            def is_inside_work_tree(self, context):
+                return False
+
+        with self.assertRaises(SystemExit) as cm:
+            setup({'git_api': NotARepoGitApi()})
+        self.assertIn('not inside a git working tree', str(cm.exception.code))

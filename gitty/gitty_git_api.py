@@ -1,7 +1,25 @@
+import subprocess
+
+
 class GitAPI:
 
     def __init__(self, command_executor):
         self.command_executor = command_executor
+
+    def is_inside_work_tree(self, context):
+        # runs git directly instead of through the executor: this is a silent probe,
+        # and the executor would echo git's "fatal: not a git repository" error
+        try:
+            result = subprocess.run(
+                'git rev-parse --is-inside-work-tree'.split(),
+                capture_output=True,
+                text=True
+            )
+        except FileNotFoundError:
+            # git isn't installed
+            return False
+        # inside .git/ or a bare repo, git succeeds but prints "false"
+        return result.returncode == 0 and result.stdout.strip() == 'true'
 
     def executor(self, executor):
         if executor is None:
