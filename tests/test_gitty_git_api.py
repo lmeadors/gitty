@@ -136,5 +136,5 @@ class TestGitAPI(TestCase):
 
         os.chdir(target)
         print("pushd {}".format(target))
-        self.executor.execute_command({}, 'git init'.split(), True)
+        self.executor.execute_command({}, 'git init -b master'.split(), True)
         return target

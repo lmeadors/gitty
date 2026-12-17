@@ -1,5 +1,4 @@
-import os
-# import importlib
+import importlib.util
 from pathlib import Path
 from gitty import GittyCommand, Color
 
@@ -21,17 +20,15 @@ class GittyPlugins(GittyCommand):
     def register_plugins_at(plugin_path, context, suffix):
         # plugin_path = directory.joinpath('plugins.py')
         if plugin_path.exists():
-            import imp
-            # print('adding plugin from {0} as {1}'.format(plugin_path, module_name))
             index = 0
-            for plugin in plugin_path.glob('*.py'):
+            for plugin_file in plugin_path.glob('*.py'):
                 module_name = 'gitty_plugin_{0}_{1}'.format(suffix, index)
                 index = index + 1
-                with open(plugin, 'rb') as fp:
-                    # print('loading module {0} from file {1}'.format(module_name, plugin))
-                    plugin = imp.load_module(module_name, fp, str(plugin), ('.py', 'rb', imp.PY_SOURCE))
-                    plugin.register(context)
-                    context["plugins"].append(plugin.describe(context))
+                spec = importlib.util.spec_from_file_location(module_name, plugin_file)
+                plugin = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(plugin)
+                plugin.register(context)
+                context["plugins"].append(plugin.describe(context))
 
     def do_it(self, context):
         # print('available commands on branch "{}" are:'.format(Color.white_lt(context['current_branch'])))

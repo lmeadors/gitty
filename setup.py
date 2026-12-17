@@ -23,6 +23,6 @@ setuptools.setup(
     package_data={
         "plugin_samples": ["plugin_samples/*.py"]
     },
-    python_requires='>=3.6',
+    python_requires='>=3.11',
     scripts=['bin/gitty', 'bin/_gitty_completion.zsh', 'bin/gitty_completion.zsh'],
 )

@@ -1,4 +1,4 @@
-from distutils.core import run_setup
+import ast
 from os import path
 
 from gitty import GittyProjectType
@@ -21,8 +21,7 @@ class GittyPip(GittyProjectType):
     def get_version_info(self, context):
 
         # load what we know from the setup file
-        setup = run_setup(context['project_file'], stop_after='config')
-        current_version = setup.metadata.version
+        current_version = self.read_version(context['project_file'])
         current_version_split = current_version.split(".")
         context['current_version'] = current_version
 
@@ -72,6 +71,19 @@ class GittyPip(GittyProjectType):
             context['current_release_branch'] = stable_branch_version + '/' + context['release_prefix']
         else:
             context['current_release_branch'] = None
+
+    @staticmethod
+    def read_version(project_file):
+        # find the literal version= keyword in the setup(...) call without executing setup.py
+        # (bump_version_to only handles a literal version= line too)
+        with open(project_file) as f:
+            tree = ast.parse(f.read(), project_file)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                for kw in node.keywords:
+                    if kw.arg == 'version' and isinstance(kw.value, ast.Constant):
+                        return str(kw.value.value)
+        raise ValueError('no literal version= found in {}'.format(project_file))
 
     def bump_version_to(self, context, new_version):
         # we need to read in the setup.py file and replace the
