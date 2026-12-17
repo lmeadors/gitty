@@ -2,9 +2,13 @@
 #
 # flow: test -> build -> TestPyPI (automatic) -> PyPI (waits for manual approval)
 #
+# on TestPyPI the "gitty" name belongs to someone else, so the TestPyPI copy is
+# built as "gitty-lmeadors" (same code: `import gitty`, `gitty` command)
+#
 # one-time setup (not done by this file):
-# - pypi.org and test.pypi.org: add a trusted publisher for this repo,
-#   workflow "release.yml", environments "pypi" and "testpypi" respectively
+# - pypi.org project "gitty" and test.pypi.org project "gitty-lmeadors": add a
+#   trusted publisher for this repo, workflow "release.yml", environments
+#   "pypi" and "testpypi" respectively
 # - github repo settings > environments: create "testpypi" and "pypi";
 #   on "pypi" add yourself as a required reviewer (that's the approval gate)
 
@@ -55,24 +59,33 @@ jobs:
             exit 1
           fi
       - run: pip install build
-      - run: python -m build
+      - run: python -m build --outdir dist/
+      - name: build TestPyPI copy as gitty-lmeadors
+        run: |
+          sed -i 's/name="gitty",/name="gitty-lmeadors",/' setup.py
+          grep -q 'name="gitty-lmeadors",' setup.py
+          python -m build --outdir dist-testpypi/
       - uses: actions/upload-artifact@v4
         with:
           name: dist
           path: dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-testpypi
+          path: dist-testpypi/
 
   publish-testpypi:
     needs: build
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/project/gitty/${{ github.ref_name }}/
+      url: https://test.pypi.org/project/gitty-lmeadors/${{ github.ref_name }}/
     permissions:
       id-token: write
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: dist
+          name: dist-testpypi
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
