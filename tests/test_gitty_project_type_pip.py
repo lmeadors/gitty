@@ -1,7 +1,7 @@
 import os
 
 from gitty.gitty_project_type_pip import GittyPip
-from tests.test_gitty_project_type_base_test import ProjectTypeTestCase
+from tests.test_gitty_project_type_base_test import ProjectTypeTestCase, FakeGitApi
 
 
 class TestGittyPip(ProjectTypeTestCase):
@@ -12,7 +12,7 @@ class TestGittyPip(ProjectTypeTestCase):
 
     def test_is_not_in_use(self):
         cwd = self.go_to_temp_dir()
-        context = {}
+        context = {'git_api': FakeGitApi()}
         project = GittyPip()
         self.assertFalse(project.is_in_use(context))
         self.assertEqual('lol, nope', context.get('project_type_name', 'lol, nope'))
@@ -22,7 +22,7 @@ class TestGittyPip(ProjectTypeTestCase):
         cwd = self.go_to_sample_dir()
 
         project = GittyPip()
-        context = {}
+        context = {'git_api': FakeGitApi()}
         self.assertTrue(project.is_in_use(context))
         self.assertEqual(project.get_name(), context['project_type_name'])
 
@@ -35,7 +35,7 @@ class TestGittyPip(ProjectTypeTestCase):
 
         expected = {
             'project_type_name': 'pip',
-            'project_file': 'setup.py',
+            'project_file': os.path.join(os.getcwd(), 'setup.py'),
 
             'git_ref': 'HEAD',
             'git_hash': 'git_hash_here',
@@ -77,7 +77,7 @@ class TestGittyPip(ProjectTypeTestCase):
 
         expected = {
             'project_type_name': 'pip',
-            'project_file': 'setup.py',
+            'project_file': os.path.join(os.getcwd(), 'setup.py'),
 
             'git_ref': 'HEAD',
             'git_hash': 'git_hash_here',
@@ -119,7 +119,7 @@ class TestGittyPip(ProjectTypeTestCase):
 
         expected = {
             'project_type_name': 'pip',
-            'project_file': 'setup.py',
+            'project_file': os.path.join(os.getcwd(), 'setup.py'),
 
             'git_ref': 'HEAD',
             'git_hash': 'git_hash_here',
@@ -160,7 +160,7 @@ class TestGittyPip(ProjectTypeTestCase):
 
         expected = {
             'project_type_name': 'pip',
-            'project_file': 'setup.py',
+            'project_file': os.path.join(os.getcwd(), 'setup.py'),
 
             'git_ref': 'HEAD',
             'git_hash': 'git_hash_here',
@@ -202,7 +202,7 @@ class TestGittyPip(ProjectTypeTestCase):
         tags = ['1.2.0.dev0']
         expected = {
             'project_type_name': 'pip',
-            'project_file': 'setup.py',
+            'project_file': os.path.join(os.getcwd(), 'setup.py'),
 
             'git_ref': 'HEAD',
             'git_hash': 'git_hash_here',

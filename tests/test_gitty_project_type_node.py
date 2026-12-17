@@ -228,6 +228,8 @@ class TestGittyNode(ProjectTypeTestCase):
         context = {
             'project_file': 'package.json',
             'dry_run': False,
+            'trunk': 'master',
+            'release_prefix': 'releases',
             'branch_parts': ['master'],
             'a_task': False,
             'is_stable': False,
@@ -264,6 +266,8 @@ class TestGittyNode(ProjectTypeTestCase):
         context = {
             'project_file': 'package.json',
             'dry_run': True,
+            'trunk': 'master',
+            'release_prefix': 'releases',
             'branch_parts': ['master'],
             'a_task': False,
             'is_stable': False,

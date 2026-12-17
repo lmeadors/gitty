@@ -1,9 +1,13 @@
+import os
 from unittest import TestCase
 
 from gitty import command_setup
 
 
 class MockGitApi:
+    def get_root_path(self, context):
+        return os.getcwd()
+
     def get_current_branch(self, context):
         return 'master'
 
@@ -41,6 +45,9 @@ class TestCommand(TestCase):
 
         context = {
             'current_branch': 'master',
+            'trunk': 'master',
+            'task_prefix': 'tasks',
+            'release_prefix': 'releases',
             'git_api': MockGitApi()
         }
         command_setup(context)

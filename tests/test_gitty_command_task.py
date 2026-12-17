@@ -10,7 +10,7 @@ class TestGittyTask(TestCase):
     def test_get_description(self):
         expected = [
             '# start a new task branch (name is required)',
-            '# for example: if you said "gitty t 123234_sample_task_here", then you would get this:',
+            '# for example: if you said "gitty task 123234_sample_task_here", then you would get this:',
             'git checkout -b 1.1/tasks/123234_sample_task_here',
         ]
         cmd = GittyTask()
