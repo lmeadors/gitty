@@ -1,0 +1,37 @@
+# run the test suite on PRs and on pushes to master
+# branch protection requires the "ci-ok" job, not the individual matrix jobs,
+# so the python matrix can change without touching repo settings
+
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install --editable .
+      # test_git_operations makes commits in a temp repo
+      - run: |
+          git config --global user.name "ci"
+          git config --global user.email "ci@example.invalid"
+      - run: python -m unittest discover
+
+  ci-ok:
+    # always() so a failed/cancelled matrix reports failure here instead of
+    # "skipped", which branch protection would treat as passing
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = success

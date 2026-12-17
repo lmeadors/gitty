@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # gitty has no runtime dependencies, so actions are the only thing to keep current
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    # one PR per month for all action bumps instead of one per action
+    groups:
+      actions:
+        patterns:
+          - "*"
