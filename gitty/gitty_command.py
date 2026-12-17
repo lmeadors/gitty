@@ -97,7 +97,15 @@ def command_setup(context):
     GittyCommand.get_version_info(context)
 
     # add the current gitty version to the context
-    context['gitty_version'] = importlib.metadata.version("gitty")
+    context['gitty_version'] = installed_gitty_version()
+
+
+def installed_gitty_version():
+    # look the distribution up by the module it provides: the TestPyPI build is
+    # published as "gitty-lmeadors", so the distribution isn't always named "gitty"
+    # (editable installs may not show up in the mapping - fall back to "gitty")
+    dist = importlib.metadata.packages_distributions().get('gitty', ['gitty'])[0]
+    return importlib.metadata.version(dist)
 
 
 class GittyCommand:
