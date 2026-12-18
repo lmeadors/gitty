@@ -2,7 +2,9 @@ import os
 from unittest import TestCase
 
 from gitty import command_setup, setup
-from gitty.gitty_support import resolve_trunk
+import tempfile
+
+from gitty.gitty_support import read_gittyrc, resolve_trunk
 
 
 class MockGitApi:
@@ -84,3 +86,31 @@ class TestResolveTrunk(TestCase):
     def test_falls_back_to_master_when_nothing_detected(self):
         config = resolve_trunk({}, self.DetectingGitApi(None), {})
         self.assertEqual('master', config['trunk'])
+
+
+class TestReadGittyrc(TestCase):
+
+    def write_rc(self, text):
+        handle, path = tempfile.mkstemp(suffix='.gittyrc')
+        with os.fdopen(handle, 'w') as f:
+            f.write(text)
+        self.addCleanup(os.remove, path)
+        return path
+
+    def test_reads_keys_and_skips_blank_lines_and_comments(self):
+        path = self.write_rc('# my settings\n\ntrunk = main\n\n  # indented comment\ntask_prefix=features\n')
+        config = read_gittyrc(path, {'release_prefix': 'releases'})
+        self.assertEqual({'trunk': 'main', 'task_prefix': 'features', 'release_prefix': 'releases'}, config)
+
+    def test_value_may_contain_equals(self):
+        config = read_gittyrc(self.write_rc('trunk=a=b\n'), {})
+        self.assertEqual('a=b', config['trunk'])
+
+    def test_missing_file_changes_nothing(self):
+        self.assertEqual({'trunk': 'main'}, read_gittyrc('/no/such/.gittyrc', {'trunk': 'main'}))
+
+    def test_line_without_equals_exits_with_a_clear_message(self):
+        path = self.write_rc('trunk=main\nnonsense\n')
+        with self.assertRaises(SystemExit) as cm:
+            read_gittyrc(path, {})
+        self.assertIn('line 2: expected key=value', str(cm.exception.code))

@@ -29,17 +29,8 @@ def setup(context):
     home_config_location = os.path.join(Path.home(), ".gittyrc")
     git_api = context['git_api']
     local_config_location = '/'.join([(git_api.get_root_path(context)), ".gittyrc"])
-    if os.path.exists(home_config_location):
-        with open(home_config_location) as f:
-            for line in f:
-                (key, val) = line.split("=")
-                grc_config[key] = val.strip()
-
-    if os.path.exists(local_config_location):
-        with open(local_config_location) as f:
-            for line in f:
-                (key, val) = line.split("=")
-                grc_config[key] = val.strip()
+    read_gittyrc(home_config_location, grc_config)
+    read_gittyrc(local_config_location, grc_config)
 
     # if len(grc_config) == 0:
     #     print(
@@ -92,6 +83,22 @@ def setup(context):
     command_setup(context)
 
     return context
+
+
+def read_gittyrc(location, grc_config):
+    # key=value lines; blank lines and # comments are skipped, and a value may contain '='
+    if not os.path.exists(location):
+        return grc_config
+    with open(location) as f:
+        for number, line in enumerate(f, start=1):
+            line = line.strip()
+            if not line or line.startswith('#'):
+                continue
+            if '=' not in line:
+                sys.exit('gitty: {} line {}: expected key=value, got "{}"'.format(location, number, line))
+            key, val = line.split('=', 1)
+            grc_config[key.strip()] = val.strip()
+    return grc_config
 
 
 def resolve_trunk(grc_config, git_api, context):
