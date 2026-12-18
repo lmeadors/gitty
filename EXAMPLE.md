@@ -15,8 +15,9 @@ I'll walk through all of these use cases:
 
 ## Some terminology and explanations
 
-First things first: This workflow may not be for you. That's OK, I won't judge you for that. But I will say that it
-works really well for me and my team. It's very CI friendly, it helps us to manage multiple parallel development streams 
+First things first: This workflow may not be for you. That's OK, I won't judge you for that (the README has a 
+section on how to tell - it mostly comes down to whether you have to support more than one version at a time). But I 
+will say that it works really well for me and my team. It's very CI friendly, it helps us to manage multiple parallel development streams 
 very easily, and it provides consistent naming and work flows across all of those versions and their releases.
 
 For someone coming from using git-flow, this will seem both similar and different. I was a git-flow user for years, and 
@@ -111,16 +112,22 @@ branches - one for releases and one for ongoing work. There may be tasks associa
 to those in a bit. To make our stabilization ecosystem, we want to go to master then do this:
 
 ```shell script
-gitty stabilize
+gitty release
 ```
 
-This will do 3 things:
+This will do several things:
 
 - create a new stabilization branch named "1.0/master"
 - create a new release branch named "1.0/releases"
+- set version to "1.0.0" on branch "1.0/releases"
+- create a new tagged release named "1.0.0" on branch "1.0/releases"
+- merge branch "1.0/releases" to "1.0/master"
+- set version to "1.0.1-SNAPSHOT" on branch "1.0/master"
+- merge branch "1.0/master" to "master"
 - set version to "1.1.0-SNAPSHOT" on branch "master"
 
-The last step will vary slightly based on your project type - because mine is java+maven, it updates my pom.xml file.
+So creating the ecosystem also snaps the first release candidate (1.0.0). The version steps will vary slightly based 
+on your project type - because mine is java+maven, it updates my pom.xml file.
 
 At this point, the 1.1 version of my project will live on master, and the 1.0 version of my project (ongoing development 
 and releases) will come from the 1.0 ecosystem. If we look at the branches now, they will look like this:
@@ -184,7 +191,7 @@ git add ex_some_cowboy_1.1_change.txt
 git commit -m "fixing something minor on 1.1"
 ```
 
-> NOTE: Did you see that `gitty t` in there? nobody likes lots of typing, so t=task, r=release, and s=stabilize - easy.
+> NOTE: Did you see that `gitty t` in there? nobody likes lots of typing, so t=task and r=release - easy.
 
 OK, now we have added several new files on different branches for 2 different releases. What fun!
 
@@ -192,9 +199,9 @@ We will start on the most important stuff - the stabilization branch needs to ge
 Here is what it looks like now:
 
 ```shell script
--> % gco 1.0/master
+-> % git checkout 1.0/master
 Switched to branch '1.0/master'
--> % git unmerged
+-> % git branch --no-merged
   1.0/tasks/234345_fix_a_bug
   master
   tasks/345456_fix_another_bug
@@ -211,7 +218,7 @@ git branch -d 1.0/tasks/234345_fix_a_bug
 OK, now our 1.0 branch has the fix, but 1.1 does not - we need to get that resolved:
 
 ```shell script
-gcm
+git checkout master
 git merge 1.0/master
 ```
 
@@ -223,7 +230,7 @@ Now, from master, things look like this:
   1.0/releases
 * master
   tasks/345456_fix_another_bug
--> % git unmerged
+-> % git branch --no-merged
   tasks/345456_fix_another_bug
 ```
 
@@ -231,7 +238,7 @@ Our master branch has moved ahead, and our tasks/345456_fix_another_bug branch a
 change, too!) - so we'll go over there and update it, too:
 
 ```shell script
-gco tasks/345456_fix_another_bug
+git checkout tasks/345456_fix_another_bug
 git merge master
 ```
 
@@ -244,17 +251,17 @@ Now we need a 1.0 release candidate!
 
 Making a release from a stabilization branch is pretty simple:
 ```shell script
-$ gco 1.0/master
+$ git checkout 1.0/master
 $ gitty release
 ```
 
 This will do a few things for you:
 
 - merge "1.0/master" to "1.0/releases"
-- set version to "1.0.0" on branch "1.0/releases"
-- create a new tagged release named "1.0.0" on branch "1.0/releases"
+- set version to "1.0.1" on branch "1.0/releases"
+- create a new tagged release named "1.0.1" on branch "1.0/releases"
 - merge branch "1.0/releases" to "1.0/master"
-- set version to "1.0.1-SNAPSHOT" on branch "1.0/master"
+- set version to "1.0.2-SNAPSHOT" on branch "1.0/master"
 
 Just to tidy things up here, we'll want to merge that to our 1.1 ecosystem:
 
@@ -264,10 +271,10 @@ Just to tidy things up here, we'll want to merge that to our 1.1 ecosystem:
 ## Making a release candidate from master for 1.1
 
 OK, we can pretend now that 1.0 has been blessed and released to production - we have one task left for 1.1, then we 
-think it will ber feature complete...so we can get that ready to go like this:
+think it will be feature complete...so we can get that ready to go like this:
 
 ```shell script
-gcm
+git checkout master
 git merge tasks/345456_fix_another_bug
 git branch -d tasks/345456_fix_another_bug
 ```
@@ -295,26 +302,30 @@ Unfortunately, there is a bug in production. We need a hot fix for our 1.0 versi
 
 ## Making a hot fix
 
-We want to get the latest 1.0 release candidate - so we do this:
+There is no special hot fix process - every version line can be patched, so a hot fix is just another release from 
+that line. The 1.0 line is working toward 1.0.2, so we fix it there:
 
 ```shell script
-gco 1.0/releases
-gitty s
+git checkout 1.0/master
+gitty task 456567_fix_production_bug
+# ... fix it, commit it ...
+git checkout 1.0/master
+git merge 1.0/tasks/456567_fix_production_bug
+git branch -d 1.0/tasks/456567_fix_production_bug
+gitty release
 ```
 
-This will do a few things for us:
+That's the exact same release work flow used everywhere else - it tags 1.0.2 on `1.0/releases` and moves 
+`1.0/master` to 1.0.3-SNAPSHOT. Consistency is nice.
 
-- create a new release branch named "1.0.0/releases"
-- create a new stabilization branch named "1.0.0/master"
-- set version to "1.0.0.0-SNAPSHOT" on branch "1.0.0/master"
+Once that release is created, the merge mania is the same - 1.0 to 1.1, then 1.1 to master (1.2) - so the fix 
+doesn't come back as a regression in a later version:
 
-> NOTE: We could have just created a new 1.0.x release here, but since i wanted to show how to make a sub-release, I 
-> didn't.
-
-Now, we make changes either on the new 1.0.0/master branch or using task branches created from it - once we're happy 
-with the state of the 1.0.0/master branch, we can create a release based on it using the exact same work flow used to 
-create releases anywhere else. Consistency is nice.
-
-Once that release is created, the merge mania is the same - 1.0.0 to 1.0, then 1.0 to 1.1, then 1.1 to master (1.2).
+```shell script
+git checkout 1.1/master
+git merge 1.0/master
+git checkout master
+git merge 1.1/master
+```
 
 Hot fixes are always somewhat messy, but hopefully the consistency here makes them a bit less painful.

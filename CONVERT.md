@@ -1,6 +1,7 @@
 # Converting from git flow
 
-This is pretty easy - it's easier if you have a repository with no feature branches.
+This is pretty easy - it's easier if you have a repository with no feature branches (if you do have them, see the 
+end of this document).
 
 I'll walk through my current example (a real project I'm working on) and show the steps.
 
@@ -28,7 +29,7 @@ for help, try "gitty help"
 I also need to know the current release version - with gitflow that's on master:
 
 ```shell
--> % gcm && gitty
+-> % git checkout master && gitty
 Switched to branch 'master'
 Your branch is up to date with 'origin/master'.
 $ git rev-parse --abbrev-ref HEAD
@@ -57,7 +58,7 @@ that's easy:
 -> % git branch -m 1.0/releases
 ```
 
-Next, the `develop` branch becomes `1.6/master`:
+Next, the `develop` branch becomes `1.0/master`:
 ```shell
 -> % git checkout develop
 -> % git branch -m 1.0/master
@@ -78,11 +79,28 @@ git commit -m "bumped pom to 1.1"
 
 Once that's done, it's time to start removing obsolete branches, pushing the changes, and updating the origin settings.
 
-Start by deleting the `master` branch on origin - you have that locally now as the tip of the `1.0/releases` branch which 
-we'll push up next with `git push --all`.
+First, push the new branches:
 
-Odds are good that your default branch is `develop`, since we're deleting that branch, that setting is wrong - it'll 
-be `master` when you're done. How you make that change varies by git provider.
+```shell
+git push origin 1.0/master 1.0/releases
+```
+
+Odds are good that your default branch on origin is `develop` - since we're deleting that branch, that setting is 
+wrong. Change it to `1.0/master` for now (how you make that change varies by git provider), because most providers 
+won't let you delete the default branch. Branch protection rules on `develop` or `master` can block the deletes, too, 
+so move or remove those as well.
+
+Now delete the old branches on origin - you have their commits locally as `1.0/master` and `1.0/releases`:
+
+```shell
+git push origin --delete develop master
+```
+
+Then push the new `master` and make it the default branch again:
+
+```shell
+git push -u origin master
+```
 
 Once all the branches are pushed, you'll also need to make that change locally:
 
@@ -103,4 +121,15 @@ At the end of it all, I ended up with this setup:
   remotes/origin/master
 ```
 
-Also, don't forget to update your CI/CD services to match the new branch names...
+Also, don't forget to update your CI/CD services (and branch protection rules) to match the new branch names...
+
+## What about existing feature branches?
+
+Rename them to match where they will be merged:
+
+- a feature for the current release (merging to the old `develop`) becomes a 1.0 task: 
+  `git branch -m feature/foo 1.0/tasks/foo`
+- a feature for the next version becomes a `master` task: `git branch -m feature/foo tasks/foo` - merge `master` 
+  into it so it picks up the 1.1 version change
+
+Push the renamed branches and delete the old names on origin the same way as above.
