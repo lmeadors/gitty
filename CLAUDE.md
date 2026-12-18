@@ -17,9 +17,10 @@ python3 -m unittest tests.test_gitty_command_task                               
 python3 -m unittest tests.test_gitty_command_task.TestGittyTask.test_get_description  # one test
 ./run-tests.sh                     # tests under coverage + open html report
 ./clean.sh                         # rm dist build htmlcov
-python3 setup.py sdist bdist_wheel # build dist (from an x.y/releases branch)
-python3 -m twine upload dist/*     # publish
+python3 -m build                   # local build check (needs `pip install build`)
 ```
+
+Releases are not built or uploaded by hand: `/release` runs `gitty r`, pushes the tag, and `.github/workflows/release.yml` builds and publishes (TestPyPI as `gitty-lmeadors`, then PyPI after approval).
 
 No linter configured. Supports Python 3.11+ (`python_requires`); the release workflow tests 3.11–3.14. Stick to stdlib — gitty has no runtime dependencies, and `setup.py` versions are read with `ast`, never by executing it.
 
@@ -44,7 +45,7 @@ Entry point `bin/gitty` → `command_handler(setup({}))` in `gitty/gitty_support
 
 `tests/` uses `unittest`. Project-type tests extend `ProjectTypeTestCase` (`tests/test_gitty_project_type_base_test.py`), which `chdir`s into `tests/sample_files/<type>/` and uses a fake git API, so tests change the process CWD.
 
-Tests need gitty installed in the active Python (`pip3 install --editable .`): `command_setup` reads the installed version via `pkg_resources`. Project-type tests use `FakeGitApi` and `CONFIG_DEFAULTS` from the base test module; contexts passed to project types must include the `.gittyrc` keys (`trunk`, `task_prefix`, `release_prefix`).
+Tests need gitty installed in the active Python (`pip3 install --editable .`): `command_setup` reads the installed version via `importlib.metadata` (`installed_gitty_version()`). Project-type tests use `FakeGitApi` and `CONFIG_DEFAULTS` from the base test module; contexts passed to project types must include the `.gittyrc` keys (`trunk`, `task_prefix`, `release_prefix`).
 
 ## Hooks
 
@@ -52,7 +53,9 @@ Tests need gitty installed in the active Python (`pip3 install --editable .`): `
 
 A PreToolUse hook (`guard-setup-version.py`) blocks edits that change the `version=` line in the root `setup.py`: versions are set by `gitty r`, and the release workflow requires tag == version. Resolve version-line merge conflicts with `git checkout --ours/--theirs setup.py`.
 
-Releases: `/release` (`.claude/skills/release/`) walks a release from preflight to PyPI approval and merge-back.
+A PreToolUse hook on Bash (`guard-version-tags.py`) blocks moving or deleting `X.Y.Z` tags (`git tag -f/-d`, force or delete pushes) and `git push --all/--tags`: tags are published to PyPI, so release the next patch instead. Push releases with the explicit atomic push in `/release`.
+
+Releases: `/release` (`.claude/skills/release/`) walks a release from preflight to PyPI approval and merge-back. Docs: `/docs-check` (`.claude/skills/docs-check/`) compares the docs against the code.
 
 ## Memory & error tracking
 
