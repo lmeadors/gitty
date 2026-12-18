@@ -74,27 +74,37 @@ To see some useful info about your project, you can just run the gitty command.
 ```shell script
 -> % gitty
 $ git rev-parse --abbrev-ref HEAD
-current branch:  main
-project type:    node
-current version: 1.0.0
+current branch:            main
+project type / version:    node / 1.0.0
 command name:              head
 for help, try "gitty help"
 ```
 
 This is telling you what gitty thinks the state of your project is, if you want more information, try `gitty help`.
 
+The commands (most have a one-letter shortcut):
+
+- `gitty release` / `gitty r` - snap a release (and create a new version line when run on the trunk)
+- `gitty task <name>` / `gitty t <name>` - start a task branch
+- `gitty clean` / `gitty c` - fetch, pull, and remove local branches that are already merged (`--remote` cleans origin too)
+- `gitty parent` / `gitty p` - go to the branch this one merges back to
+- `gitty version` / `gitty v` - show the installed gitty version
+- `gitty show` - dump everything gitty worked out about the repo (handy for debugging)
+- `gitty plugins` - list installed plugins
+- `gitty help` / `gitty h` - show what each command would do from the current branch
+- `gitty` (or `gitty head`) - the summary above
+
 # new release stabilization branch
 
-Let's say that we're ready to snap a 1.0.0 release of our project. From the output above, you can see the "release" 
-command and it can be run using either `gitty release` or just `gitty r`:
+Let's say that we're ready to snap a 1.0.0 release of our project. If you ran `gitty help`, you saw the "release" 
+command - it can be run using either `gitty release` or just `gitty r`:
 
 ```shell script
 -> % gitty r
 $ git rev-parse --abbrev-ref HEAD
-current branch:  main
-project type:    node
-current version: 1.0.0
-command name:    r
+current branch:            main
+project type / version:    node / 1.0.0
+command name:              r
 $ git checkout -b 1.0/main
 Switched to a new branch '1.0/main'
 $ git checkout -b 1.0/releases
@@ -159,10 +169,9 @@ This is a common thing - so it's pretty simple:
 ```shell script
 -> % gitty t some_new_thing_here
 $ git rev-parse --abbrev-ref HEAD
-current branch:  main
-project type:    node
-current version: 1.1.0
-command name:    t
+current branch:            main
+project type / version:    node / 1.1.0
+command name:              t
 $ git checkout -b tasks/some_new_thing_here
 Switched to a new branch 'tasks/some_new_thing_here'
 ```
@@ -178,10 +187,9 @@ Yeah, this doesn't sound like a great idea, but sometimes, it's needed.
 Switched to branch '1.0/main'
 -> % gitty t some_new_task_for_10
 $ git rev-parse --abbrev-ref HEAD
-current branch:  1.0/main
-project type:    node
-current version: 1.0.1
-command name:    t
+current branch:            1.0/main
+project type / version:    node / 1.0.1
+command name:              t
 $ git checkout -b 1.0/tasks/some_new_task_for_10
 Switched to a new branch '1.0/tasks/some_new_task_for_10'
 ```
@@ -197,10 +205,9 @@ To make a new RC for the stabilization branch, do this:
 % git checkout 1.0/main
 -> % gitty r
 $ git rev-parse --abbrev-ref HEAD
-current branch:  1.0/main
-project type:    node
-current version: 1.0.1
-command name:    r
+current branch:            1.0/main
+project type / version:    node / 1.0.1
+command name:              r
 $ git checkout 1.0/releases
 Switched to branch '1.0/releases'
 $ git merge 1.0/main
@@ -274,7 +281,8 @@ I'm working on making this easier, but for now, to enable tab completion:
 
 1. install gitty 1.5 or later 
 2. download https://raw.githubusercontent.com/lmeadors/gitty/main/plugin_samples/zsh_complete.py to ~/.gitty/
-3. create a symlink to `/usr/local/bin/gitty_completion.zsh` in your zsh custom directory
+3. create a symlink to `gitty_completion.zsh` in your zsh custom directory - pip installs it next to the `gitty` 
+   command, so it's at `$(dirname $(which gitty))/gitty_completion.zsh`
 
 This is a new feature starting with the 1.4 release. It seems to be working for me, but your mileage may vary - if 
 it's broken, let me know, and I'll try to make it better.

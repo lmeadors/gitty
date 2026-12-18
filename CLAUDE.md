@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`gitty` — Python CLI (published to PyPI) implementing a git-flow alternative: `main` is trunk here (gitty detects it; older docs and the pre-1.10 lines say `master`), each `x.y` release gets a stabilization branch (`x.y/main`; `x.y/master` before 1.10) plus a release branch (`x.y/releases`) where tags live. Tasks branch off as `tasks/<name>` or `x.y/tasks/<name>`. See README.md for the workflow, CONTRIB.md for build/release notes, CONVERT.md for migrating from git flow.
+`gitty` — Python CLI (published to PyPI) implementing a git-flow alternative: `main` is trunk here (gitty detects it; the pre-1.10 lines are `x.y/master`), each `x.y` release gets a stabilization branch (`x.y/main`; `x.y/master` before 1.10) plus a release branch (`x.y/releases`) where tags live. Tasks branch off as `tasks/<name>` or `x.y/tasks/<name>`. See README.md for the workflow, CONTRIB.md for build/release notes, CONVERT.md for migrating from git flow.
 
 This repo manages itself with gitty (pip project type, `X.Y.Z.dev0` versions in `setup.py`).
 
