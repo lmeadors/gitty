@@ -1,4 +1,4 @@
-# run the test suite on PRs and on pushes to master
+# run the test suite on PRs and on pushes to main
 # branch protection requires the "ci-ok" job, not the individual matrix jobs,
 # so the python matrix can change without touching repo settings
 
@@ -7,7 +7,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [main]
 
 jobs:
   test:
