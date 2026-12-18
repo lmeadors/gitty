@@ -21,6 +21,34 @@ class GitAPI:
         # inside .git/ or a bare repo, git succeeds but prints "false"
         return result.returncode == 0 and result.stdout.strip() == 'true'
 
+    def get_default_branch(self, context):
+        # best guess at this repo's trunk, or None if there's no clear answer:
+        # 1. the remote's default branch (origin/HEAD), when it is known locally
+        # 2. otherwise, main or master - if exactly one of them exists locally
+        # runs git directly (like is_inside_work_tree): these probes fail routinely, and
+        # the executor would echo every failure
+        remote_head = self._probe('git symbolic-ref --quiet --short refs/remotes/origin/HEAD')
+        if remote_head and remote_head.startswith('origin/'):
+            return remote_head[len('origin/'):]
+        candidates = [
+            name for name in ('main', 'master')
+            if self._probe('git show-ref --verify --quiet refs/heads/{}'.format(name)) is not None
+        ]
+        if len(candidates) == 1:
+            return candidates[0]
+        return None
+
+    @staticmethod
+    def _probe(command):
+        # stdout of a silent git command, or None if it failed
+        try:
+            result = subprocess.run(command.split(), capture_output=True, text=True)
+        except FileNotFoundError:
+            return None
+        if result.returncode != 0:
+            return None
+        return result.stdout.strip()
+
     def executor(self, executor):
         if executor is None:
             return self.command_executor

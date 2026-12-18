@@ -2,6 +2,7 @@ import os
 from unittest import TestCase
 
 from gitty import command_setup, setup
+from gitty.gitty_support import resolve_trunk
 
 
 class MockGitApi:
@@ -61,3 +62,25 @@ class TestCommand(TestCase):
         with self.assertRaises(SystemExit) as cm:
             setup({'git_api': NotARepoGitApi()})
         self.assertIn('not inside a git working tree', str(cm.exception.code))
+
+
+class TestResolveTrunk(TestCase):
+
+    class DetectingGitApi:
+        def __init__(self, default_branch):
+            self.default_branch = default_branch
+
+        def get_default_branch(self, context):
+            return self.default_branch
+
+    def test_gittyrc_trunk_wins_over_detection(self):
+        config = resolve_trunk({'trunk': 'develop'}, self.DetectingGitApi('main'), {})
+        self.assertEqual('develop', config['trunk'])
+
+    def test_detected_branch_used_without_gittyrc_trunk(self):
+        config = resolve_trunk({}, self.DetectingGitApi('main'), {})
+        self.assertEqual('main', config['trunk'])
+
+    def test_falls_back_to_master_when_nothing_detected(self):
+        config = resolve_trunk({}, self.DetectingGitApi(None), {})
+        self.assertEqual('master', config['trunk'])

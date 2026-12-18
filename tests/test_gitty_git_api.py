@@ -1,4 +1,5 @@
 import os
+import subprocess
 import tempfile
 from unittest import TestCase
 
@@ -138,3 +139,44 @@ class TestGitAPI(TestCase):
         print("pushd {}".format(target))
         self.executor.execute_command({}, 'git init -b master'.split(), True)
         return target
+
+
+class TestGetDefaultBranch(TestCase):
+
+    def setUp(self):
+        self.original_cwd = os.getcwd()
+        self.repo = tempfile.mkdtemp()
+        os.chdir(self.repo)
+        self.git_command('init', '-b', 'main')
+        self.git_command('-c', 'user.name=gitty', '-c', 'user.email=gitty@example.com',
+                         'commit', '--allow-empty', '-m', 'initial commit')
+        self.git = GitAPI(CommandExecutor())
+
+    def tearDown(self):
+        os.chdir(self.original_cwd)
+
+    @staticmethod
+    def git_command(*args):
+        subprocess.run(['git', *args], check=True, capture_output=True)
+
+    def test_only_main_exists(self):
+        self.assertEqual('main', self.git.get_default_branch({}))
+
+    def test_only_master_exists(self):
+        self.git_command('branch', '-m', 'main', 'master')
+        self.assertEqual('master', self.git.get_default_branch({}))
+
+    def test_both_exist_without_a_remote_head(self):
+        self.git_command('branch', 'master')
+        self.assertIsNone(self.git.get_default_branch({}))
+
+    def test_neither_exists(self):
+        self.git_command('branch', '-m', 'main', 'trunk')
+        self.assertIsNone(self.git.get_default_branch({}))
+
+    def test_remote_head_wins(self):
+        # both local branches exist, but the remote says develop is the default
+        self.git_command('branch', 'master')
+        self.git_command('update-ref', 'refs/remotes/origin/develop', 'HEAD')
+        self.git_command('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/develop')
+        self.assertEqual('develop', self.git.get_default_branch({}))
