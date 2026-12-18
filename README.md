@@ -280,22 +280,29 @@ it's broken, let me know, and I'll try to make it better.
 
 > UPDATE: I have been using this for a few months - it seems to work fine.
 
-# EXPERIMENTAL: How can I use different branch names? I do not have a "master" branch...
+# How can I use different branch names? I do not have a "master" branch...
 
 I have a few projects like this, too - 
 
-This should work, but I may have missed a few spots.
- 
-Create a file named `.gittyrc` in your project directory (or your home directory if you want this to be a global 
-default) - you can override some settings with it. For example, if you just want to call your `master` 
-branch `main` instead:
+If your trunk is `main`, you probably don't need to do anything: when no `.gittyrc` sets a trunk, gitty works it out 
+from the repository:
+
+1. the remote's default branch (`origin/HEAD`), if git knows it - `git remote set-head origin --auto` sets it
+2. otherwise `main` or `master`, if only one of them exists
+3. otherwise `master`
+
+Your working (trunk) branch(es) would be named "main" (`main`, `1.0/main`, ...); tasks would be named "tasks/...", 
+and releases would live on "releases" branches.
+
+> NOTE: version lines are named after the trunk, so if you rename `master` to `main` in an existing project, rename 
+> the version lines too (`1.0/master` to `1.0/main`) - otherwise gitty won't recognize them.
+
+To pick the names yourself, create a file named `.gittyrc` in your project directory (or your home directory if you 
+want this to be a global default) - a trunk set there always wins over detection:
 
 ```
 trunk=main
 ```
-
-Your working (trunk) branch(es) would be named "main"; tasks would be named "tasks/...", and releases would live 
-on "releases" branches.
 
 If you really miss git flow, you can even do this:
 
