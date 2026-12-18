@@ -21,31 +21,41 @@ For more info on this: https://setuptools.readthedocs.io/en/latest/userguide/qui
 
 > NOTE #2: If you modify anything in the `bin` directory, you have to re-run that command, too.
 
-### building a distribution
+### running the tests
 
-If you want to build a release, you'll start on a master branch (i.e., `1.0/master`), then use gitty to snap a release:
+    python3 -m unittest discover
+
+The tests need the editable install above (gitty looks up its own installed version).
+
+### making a release
+
+Releases are published by GitHub Actions (`.github/workflows/release.yml`) when a version tag is pushed. Start on a 
+master branch (i.e., `1.0/master`, or `master` for a new version line), then use gitty to snap a release:
 
     gitty r
-    git push --all && git push --tags
-    
-Next, you want to build the deployment artifact from the matching release branch:
-    
-    git checkout 1.0/releases
 
-Now, make sure it's a clean build by removing some junk, and do a build:
+Then push the branches and the new tag together (add `master` too when the release was snapped from `master`):
 
-    rm -rf dist build htmlcov
-    python3 setup.py sdist bdist_wheel
+    git push --atomic origin 1.0/master 1.0/releases 1.0.3
 
-Instructions for deploying are below...
+> NOTE: `--atomic` means all of those refs update or none do - and it avoids `git push --all`, which pushes every 
+> local branch you have lying around.
 
-### deploying to pypi (test)
+Pushing the tag kicks off the workflow:
 
-    python3 -m twine upload --repository testpypi dist/*
+1. run the tests on every supported python version
+2. check that the tag matches the version in `setup.py`, then build the dist
+3. publish to [TestPyPI](https://test.pypi.org/project/gitty-lmeadors/) - the `gitty` name there belongs to someone 
+   else, so the TestPyPI copy is renamed `gitty-lmeadors`
+4. wait for approval (the `pypi` environment), then publish to [PyPI](https://pypi.org/project/gitty/)
 
-### deploying to pypi (production)
+To try the TestPyPI build before approving:
 
-    python3 -m twine upload dist/*
+    pip3 install --index-url https://test.pypi.org/simple/ gitty-lmeadors==1.0.3
+
+Once it's live, merge the version line back to `master` (keep `master`'s version in `setup.py`).
+
+> If you use Claude Code, `/release` walks through all of this.
 
 ## uninstall and install from pypi
 
@@ -55,13 +65,3 @@ Instructions for deploying are below...
 To install a specific version:
 
     pip3 install gitty==1.0.3 --no-cache-dir
-
-## problems?
-
-This happened to me once (the fix was easy):
-
-```shell
--> % python3 -m twine upload dist/*
-/usr/local/opt/python@3.9/bin/python3.9: No module named twine
--> % pip install twine
-```
