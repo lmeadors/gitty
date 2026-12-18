@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-`gitty` — Python CLI (published to PyPI) implementing a git-flow alternative: `master` is trunk, each `x.y` release gets a stabilization branch (`x.y/master`) plus a release branch (`x.y/releases`) where tags live. Tasks branch off as `tasks/<name>` or `x.y/tasks/<name>`. See README.md for the workflow, CONTRIB.md for build/release notes, CONVERT.md for migrating from git flow.
+`gitty` — Python CLI (published to PyPI) implementing a git-flow alternative: `main` is trunk here (gitty detects it; older docs and the pre-1.10 lines say `master`), each `x.y` release gets a stabilization branch (`x.y/main`; `x.y/master` before 1.10) plus a release branch (`x.y/releases`) where tags live. Tasks branch off as `tasks/<name>` or `x.y/tasks/<name>`. See README.md for the workflow, CONTRIB.md for build/release notes, CONVERT.md for migrating from git flow.
 
 This repo manages itself with gitty (pip project type, `X.Y.Z.dev0` versions in `setup.py`).
 
@@ -48,7 +48,7 @@ Tests need gitty installed in the active Python (`pip3 install --editable .`): `
 
 ## Hooks
 
-`.claude/settings.json` runs two PostToolUse hooks on `.py` edits (scripts in `.claude/hooks/`): a `py_compile` syntax check and the full unittest suite. Both report back via exit 2, so a failing suite after your edit means you broke something — the suite passes on clean `master`.
+`.claude/settings.json` runs two PostToolUse hooks on `.py` edits (scripts in `.claude/hooks/`): a `py_compile` syntax check and the full unittest suite. Both report back via exit 2, so a failing suite after your edit means you broke something — the suite passes on clean `main`.
 
 A PreToolUse hook (`guard-setup-version.py`) blocks edits that change the `version=` line in the root `setup.py`: versions are set by `gitty r`, and the release workflow requires tag == version. Resolve version-line merge conflicts with `git checkout --ours/--theirs setup.py`.
 

@@ -1,8 +1,8 @@
 ---
 name: release
-description: Cut a gitty release from master or an x.y/master branch, push it, watch the release workflow to the PyPI approval gate, and merge the x.y line back to master
+description: Cut a gitty release from main or an x.y/main branch, push it, watch the release workflow to the PyPI approval gate, and merge the x.y line back to main
 disable-model-invocation: true
-argument-hint: "[master | x.y/master]"
+argument-hint: "[main | x.y/main]"
 ---
 
 # Release gitty
@@ -19,17 +19,18 @@ Shell note: the user's `rm` and `cp` ask for confirmation, so use `/bin/rm -f` a
 ## 1. Preflight
 
 1. **Which line?**
-   - `master` starts a new `x.y` line: it creates `x.y/master` and `x.y/releases`, tags `x.y.0`, and bumps `master` to the next minor.
-   - `x.y/master` releases the next patch on an existing line: it tags `x.y.z`, and `master` is untouched.
+   - `main` starts a new `x.y` line: it creates `x.y/main` and `x.y/releases`, tags `x.y.0`, and bumps `main` to the next minor.
+   - `x.y/main` releases the next patch on an existing line: it tags `x.y.z`, and `main` is untouched.
+   - Lines before 1.10 are named `x.y/master` and are no longer maintained: with `main` as trunk, gitty doesn't treat them as version lines. Don't release from them.
 
    Confirm the choice with the user if they didn't pass one.
 2. **Clean and current:**
    - `git status --short` must be empty.
    - run `git fetch origin --tags`.
    - the local branch must equal `origin/<branch>` (compare `git rev-parse` of both). If it doesn't, stop and ask.
-3. **Is everything intended actually on this line?** (x.y releases only.) Run `git log --oneline --no-merges x.y/master..master` to list commits on `master` that this line doesn't have.
+3. **Is everything intended actually on this line?** (x.y releases only.) Run `git log --oneline --no-merges x.y/main..main` to list commits on `main` that this line doesn't have.
    - Show the list and ask which commits, if any, to cherry-pick (`git cherry-pick <sha>`) before releasing.
-   - If nothing on the line has changed since the last tag (`git log --oneline <last tag>..x.y/master` shows only version bumps and merges), tell the user plainly that the release would contain no changes. 1.9.1 was exactly that.
+   - If nothing on the line has changed since the last tag (`git log --oneline <last tag>..x.y/main` shows only version bumps and merges), tell the user plainly that the release would contain no changes. 1.9.1 was exactly that.
 4. **Tests:** `python3 -m unittest discover` must pass on this branch.
 
 ## 2. Snap
@@ -45,13 +46,13 @@ Don't edit the `version=` line in `setup.py` yourself. `gitty r` owns it, and a 
 Push the branches and the tag by name, in one atomic push:
 
 ```sh
-# from x.y/master
-git push --atomic origin x.y/master x.y/releases <tag>
-# from master (new line): master changed too
-git push --atomic origin master x.y/master x.y/releases <tag>
+# from x.y/main
+git push --atomic origin x.y/main x.y/releases <tag>
+# from main (new line): main changed too
+git push --atomic origin main x.y/main x.y/releases <tag>
 ```
 
-`master` requires the `ci-ok` check, so a direct push there goes through the user's admin bypass, which is expected.
+`main` requires the `ci-ok` check, so a direct push there goes through the user's admin bypass, which is expected.
 
 ## 4. Watch the run
 
@@ -88,12 +89,12 @@ Tell the user the run is waiting and that the check passed (or what failed). Poi
 ## 8. Merge the line back (x.y releases only, confirm first)
 
 ```sh
-git checkout master && git merge x.y/master
+git checkout main && git merge x.y/main
 ```
 
-- Expect a conflict on the `setup.py` `version=` line. Keep `master`'s `.devN` version with `git checkout --ours setup.py` (the hook blocks resolving it by hand). That takes `master`'s whole file, so first check with `git diff <master before merge> x.y/master -- setup.py` that the line changed nothing else in `setup.py`. If it did, stop and have the user resolve it. Resolve conflicts in other files normally.
-- Run the tests, commit, and push `master`. That's a direct push through the admin bypass.
-- Afterwards, check that the merge brought in only the line's real changes: `git diff --stat <master before merge> master`.
+- Expect a conflict on the `setup.py` `version=` line. Keep `main`'s `.devN` version with `git checkout --ours setup.py` (the hook blocks resolving it by hand). That takes `main`'s whole file, so first check with `git diff <main before merge> x.y/main -- setup.py` that the line changed nothing else in `setup.py`. If it did, stop and have the user resolve it. Resolve conflicts in other files normally.
+- Run the tests, commit, and push `main`. That's a direct push through the admin bypass.
+- Afterwards, check that the merge brought in only the line's real changes: `git diff --stat <main before merge> main`.
 
 ## 9. Report
 
