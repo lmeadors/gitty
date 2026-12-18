@@ -9,7 +9,8 @@ The short version of why you might want it:
   release process for 1.0, 1.1, and whatever is on `main`.
 - **no special cases** - there is no `develop` branch and no "hotfix" concept: every version line can be patched, so 
   a hotfix is just another release from that line.
-- **no setup** - `main` is trunk, so `git init` is all the configuration you need.
+- **no setup** - your default branch (`main` or `master`, gitty works out which) is trunk, so `git init` is all 
+  the configuration you need.
 - **fixes flow forward** - changes merge from older lines to newer ones (`1.0/main` to `1.1/main` to `main`), so 
   a fix made on an old version doesn't get lost in a newer one.
 
