@@ -23,7 +23,6 @@ def setup(context):
         sys.exit('gitty: not inside a git working tree - run it from a git repository')
 
     grc_config = {
-        'trunk': 'master',
         'task_prefix': 'tasks',
         'release_prefix': 'releases'
     }
@@ -48,6 +47,8 @@ def setup(context):
     #             home_config_location, local_config_location
     #         )
     #     )
+
+    resolve_trunk(grc_config, git_api, context)
 
     context.update(grc_config)
     # print(context)
@@ -91,6 +92,14 @@ def setup(context):
     command_setup(context)
 
     return context
+
+
+def resolve_trunk(grc_config, git_api, context):
+    # a trunk set in a .gittyrc always wins; otherwise ask the repo, and fall back to
+    # 'master' (the historical default) when the repo doesn't say
+    if 'trunk' not in grc_config:
+        grc_config['trunk'] = git_api.get_default_branch(context) or 'master'
+    return grc_config
 
 
 def command_handler(context):

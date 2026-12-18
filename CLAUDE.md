@@ -28,7 +28,7 @@ No linter configured. Supports Python 3.11+ (`python_requires`); the release wor
 Entry point `bin/gitty` → `command_handler(setup({}))` in `gitty/gitty_support.py`.
 
 **Context dict is the spine.** Everything flows through one mutable `context` dict:
-1. `setup()` merges `.gittyrc` (home, then repo root; keys `trunk`, `task_prefix`, `release_prefix`), parses argv (`--key value` / `--flag` go into context; first bare arg is `command`, default `head`), then calls `command_setup()`.
+1. `setup()` merges `.gittyrc` (home, then repo root; keys `trunk`, `task_prefix`, `release_prefix`); if no `.gittyrc` sets `trunk`, `resolve_trunk()` detects it (origin/HEAD, else whichever of `main`/`master` exists, else `master`), then parses argv (`--key value` / `--flag` go into context; first bare arg is `command`, default `head`), then calls `command_setup()`.
 2. `command_setup()` (`gitty/gitty_command.py`) registers command objects, picks the first matching project type (`is_in_use`), derives branch facts (`the_master`, `a_task`, `a_release`, `is_stable`, `branch_parts`, ...) in `add_branch_info_to_context`, then has the project type compute version/branch targets (`release_version`, `next_stable_version`, `next_master_version`, `new_stabilization_branch`, `current_release_branch`, ...).
 3. `command_handler()` finds the first command whose `_bindings` contains the command name and calls `is_available` → `do_it`.
 
