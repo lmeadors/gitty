@@ -13,7 +13,15 @@
       "Bash(gh pr view:*)",
       "Bash(gh pr checks:*)",
       "Bash(gh run list:*)",
-      "Bash(gh run view:*)"
+      "Bash(gh run view:*)",
+      "Bash(gitty show:*)",
+      "Bash(gitty version:*)",
+      "Bash(gitty help:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh run watch:*)",
+      "Bash(git ls-remote:*)",
+      "Bash(git merge-base:*)",
+      "Bash(curl -s https://pypi.org/pypi/gitty/:*)"
     ]
   },
   "hooks": {
@@ -24,6 +32,15 @@
           {
             "type": "command",
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-setup-version.py"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-version-tags.py"
           }
         ]
       }
