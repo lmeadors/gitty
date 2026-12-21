@@ -28,7 +28,7 @@ The schemes in `gitty/gitty_version_scheme.py` each keep the maths their origina
 | dev → release | scheme | notes |
 |---|---|---|
 | `X.Y.Z-dev` → `X.Y.Z` | `SemverDevScheme` | the cleanest: new ecosystems only from trunk, `current_release_branch` from the branch name, `hotfix` = version tagged. Default choice for a new type. |
-| `X.Y.Z-SNAPSHOT` → `X.Y.Z` | `MavenSnapshotScheme` | branch-aware; `GradleSnapshotScheme` is the branch-blind gradle variant, don't pick it for new types |
+| `X.Y.Z-SNAPSHOT` → `X.Y.Z` | `MavenSnapshotScheme` | branch-aware; `GradleSnapshotScheme` is the gradle variant whose `new_*` ignore the branch; don't pick it for new types |
 | `X.Y.Z.dev0` → `X.Y.Z` | `PipDevScheme` | PEP 440 |
 | plain `X.Y.Z` | `NodePlainScheme` | no dev suffix |
 
