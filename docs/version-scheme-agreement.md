@@ -1,6 +1,6 @@
 # Proposal: make the version schemes agree
 
-Status: **proposal, nothing implemented.** Follows lmeadors/gitty#17, which moved each project type's version maths into a `VersionScheme` (`gitty/gitty_version_scheme.py`) without changing behaviour.
+Status: **proposal.** Only #1 and #2 below are done: they were fixed before 1.12.0 (decisions D and E). The tables show the maths as it was before that fix. Follows lmeadors/gitty#17, which moved each project type's version maths into a `VersionScheme` (`gitty/gitty_version_scheme.py`) without changing behaviour.
 
 ## Summary
 
@@ -69,8 +69,8 @@ These were generated from the code: `1.2.0<dev>` on trunk and trunk tasks, `1.2.
 
 | # | difference | kind | effect today | proposal |
 |---|---|---|---|---|
-| 1 | gradle never sets `current_release_branch` | workflow drift | **bug:** crash on `x.y/<trunk>` | derive it like the others |
-| 2 | release offered on `x.y/releases` (pip's `1/releases` / `1.2` is a symptom) | workflow (release command) | **bug:** offers broken or failing steps | make release unavailable when `a_release` |
+| 1 | gradle never sets `current_release_branch` | workflow drift | **bug:** crash on `x.y/<trunk>` | **done:** taken from the branch name, like maven |
+| 2 | release offered on `x.y/releases` (pip's `1/releases` / `1.2` is a symptom) | workflow (release command) | **bug:** offers broken or failing steps | **done:** release is unavailable when `a_release` |
 | 3 | where `current_release_branch` comes from (branch name vs version) | workflow drift | none: same value on every path that reads it | use the branch name (`branch_parts[0]/<release_prefix>`): the release branch belongs to the line you're on, whatever the version says |
 | 4 | `new_*` off trunk / nested ecosystems | workflow drift, dead | none | return `None` off trunk (as version_file does), unless you want nested ecosystems as a feature (decision B) |
 | 5 | values on task branches | workflow drift | none | use the branch shape the task belongs to, or `None` |
@@ -116,7 +116,7 @@ This is roughly `SemverDevScheme`'s current logic, generalised. It is the cleane
 
 ## Suggested order
 
-1. Patch release: fix #1 and #2 (decisions D and E), with tests. These are behaviour changes, so they need your go-ahead.
+1. ~~Fix #1 and #2 (decisions D and E), with tests.~~ Done before 1.12.0.
 2. Delete the dead keys (decision A) and the nested-ecosystem branches (decision B).
 3. Introduce `VersionFormat` and the shared `VersionScheme`, then move the types over one at a time. The scheme tests in `tests/test_gitty_version_scheme.py` change to the agreed values. The project-type tests should only change for the cases in #3–#9.
 

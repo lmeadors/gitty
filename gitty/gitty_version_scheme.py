@@ -131,8 +131,8 @@ class MavenSnapshotScheme(VersionScheme):
 
 class GradleSnapshotScheme(VersionScheme):
     # gradle (kotlin): development versions are X.Y.Z-SNAPSHOT, releases X.Y.Z.
-    # - ignores the branch entirely: always sets new_* branches from X.Y, never sets
-    #   current_release_branch (it keeps add_branch_info_to_context's preset, if any).
+    # - ignores the branch for new_*: always sets them from X.Y.
+    # - current_release_branch comes from the branch name when is_stable, like maven.
     # - hotfix is "the version has no SNAPSHOT suffix", not "the version is tagged".
     # - next_master_version keeps the patch and suffix (1.2.3-SNAPSHOT -> 1.3.3-SNAPSHOT).
 
@@ -143,8 +143,13 @@ class GradleSnapshotScheme(VersionScheme):
         current_version_parts = current_version.split('.')
         current_version_number_parts = current_version.split('-')[0].split('.')
         new_stabilization_version = '.'.join(current_version_number_parts[:-1])
+        if context['is_stable']:
+            current_release_branch = context['branch_parts'][0] + '/' + context['release_prefix']
+        else:
+            current_release_branch = None
         return {
             'current_version': current_version,
+            'current_release_branch': current_release_branch,
             'hotfix': not current_version.endswith('SNAPSHOT'),
             'new_stabilization_version': new_stabilization_version,
             'new_release_branch': new_stabilization_version + '/' + context['release_prefix'],

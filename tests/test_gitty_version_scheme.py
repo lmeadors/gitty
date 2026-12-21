@@ -154,7 +154,7 @@ class TestMavenSnapshotScheme(SchemeTestCase):
 class TestGradleSnapshotScheme(SchemeTestCase):
     scheme = GradleSnapshotScheme()
 
-    def test_ignores_the_branch(self):
+    def test_new_values_ignore_the_branch(self):
         expected = {
             'current_version': '1.2.3-SNAPSHOT',
             'hotfix': False,
@@ -166,12 +166,19 @@ class TestGradleSnapshotScheme(SchemeTestCase):
             'next_master_version': '1.3.3-SNAPSHOT',
             'next_stable_version': '1.2.4-SNAPSHOT',
         }
-        for branch in ['master', 'tasks/foo', '1.2/master', '1.2/tasks/foo', '1.2/releases']:
-            self.check('1.2.3-SNAPSHOT', branch, expected)
+        for branch, current_release_branch in [
+            ('master', None),
+            ('tasks/foo', None),
+            ('1.2/master', '1.2/releases'),
+            ('1.2/tasks/foo', '1.2/releases'),
+            ('1.2/releases', '1.2/releases'),
+        ]:
+            self.check('1.2.3-SNAPSHOT', branch, dict(expected, current_release_branch=current_release_branch))
 
-    def test_never_sets_current_release_branch(self):
-        result = self.scheme.compute('1.2.3-SNAPSHOT', branch_context('1.2/master'))
-        self.assertNotIn('current_release_branch', result)
+    def test_current_release_branch_comes_from_the_branch_name(self):
+        # gitty help/release used to crash on x.y/<trunk> with a KeyError: gradle never set this
+        result = self.scheme.compute('1.4.7-SNAPSHOT', branch_context('1.2/main', trunk='main'))
+        self.assertEqual('1.2/releases', result['current_release_branch'])
 
     def test_hotfix_means_no_snapshot_suffix(self):
         self.assertTrue(self.scheme.compute('1.2.3', branch_context('1.2/releases'))['hotfix'])
