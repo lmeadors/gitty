@@ -1,10 +1,13 @@
 from os import path
 from gitty import GittyProjectType
+from gitty.gitty_version_scheme import GradleSnapshotScheme
 
 
 class GittyGradleKotlin(GittyProjectType):
 
     # experimental support for kotlin/gradle projects
+
+    version_scheme = GradleSnapshotScheme()
 
     def get_name(self):
         return 'gradle (w/ kotlin)'
@@ -52,35 +55,7 @@ class GittyGradleKotlin(GittyProjectType):
                     line = line.rstrip()
                     if line.startswith('version'):
                         current_version = line.split('=')[1].strip().replace('"', '')
-                        context['current_version'] = current_version
-                        current_version_parts = current_version.split('.')
-                        context['hotfix'] = not current_version.endswith('SNAPSHOT')
-                        current_version_number_parts = current_version.split('-')[0].split('.')
-                        context['new_stabilization_version'] = '.'.join(current_version_number_parts[:-1])
-                        # print('new_stabilization_version: {}'.format(context['new_stabilization_version']))
-                        context['new_release_branch'] = '/'.join([
-                            context['new_stabilization_version'],
-                            context['release_prefix'],
-                        ])
-                        context['new_stabilization_branch'] = '/'.join([
-                            context['new_stabilization_version'],
-                            context['trunk'],
-                        ])
-                        context['next_master_version'] = '.'.join([
-                            current_version_parts[0],
-                            str(int(current_version_parts[1]) + 1),
-                            current_version_parts[2],
-                        ])
-                        context['next_stable_version'] = '.'.join([
-                            current_version_number_parts[0],
-                            current_version_number_parts[1],
-                            str(int(current_version_number_parts[2]) + 1) + '-SNAPSHOT',
-                        ])
-                        context['release_version'] = '.'.join([
-                            current_version_number_parts[0],
-                            current_version_number_parts[1],
-                            current_version_number_parts[2],
-                        ])
+                        self.version_scheme.apply(current_version, context)
 
     def bump_version_to(self, context, new_version):
         print('# setting version to "{}"'.format(new_version))
