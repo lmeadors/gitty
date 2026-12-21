@@ -35,7 +35,7 @@ Entry point `bin/gitty` → `command_handler(setup({}))` in `gitty/gitty_support
 
 **Commands** (`gitty_command_*.py`) subclass `GittyCommand`: `_title`, `_name`, `_bindings`, and usually lists of `CommandStep`s. Steps (`GitCommandStep`, `BumpVersionStep`, `CommentStep`, etc.) take `%s` templates filled from named context keys, and implement both `describe()` (used by help to show what would run) and `execute()`. Registration order in `command_setup` matters (first binding match wins).
 
-**Project types** (`gitty_project_type_*.py`: maven, pip, node, xcode, gradle_kotlin, unknown) subclass `GittyProjectType`: `is_in_use`, `get_version_info` (populate context version fields), `bump_version_to` (rewrite project file). Detection order is fixed in `command_setup`; unknown is the fallback.
+**Project types** (`gitty_project_type_*.py`: maven, pip, node, xcode, gradle_kotlin, version_file; unknown lives in `gitty_project_type.py`) subclass `GittyProjectType`: `is_in_use`, `get_version_info` (populate context version fields), `bump_version_to` (rewrite project file). Detection order is fixed in `command_setup`; unknown is the fallback.
 
 **Git access** goes through `GitAPI` (`gitty_git_api.py`) wrapping an executor. `CommandExecutor` runs subprocesses; `DescribeExecutor` returns command strings without running — tests inject it (or a stub `git_api`) via `context['git_api']`. Not every command uses `GitAPI` yet; some steps still call `GittyCommand.execute_command` directly.
 

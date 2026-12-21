@@ -50,6 +50,7 @@ def command_setup(context):
     from .gitty_project_type_pip import GittyPip
     from .gitty_project_type_gradle_kotlin import GittyGradleKotlin
     from .gitty_project_type_xcode import GittyXCode
+    from .gitty_project_type_version_file import GittyVersionFile
 
     # figure out what kind of project we are using - we'll check in the order these
     # are listed and stop as soon as we find a match - the "unknown" type always
@@ -62,6 +63,8 @@ def command_setup(context):
         GittyNode(),
         GittyXCode(),
         GittyGradleKotlin(),
+        # a bare VERSION file only counts when no real project file matched
+        GittyVersionFile(),
         GittyUnknownProjectType()
     ]:
         if project_type.is_in_use(context):

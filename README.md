@@ -51,6 +51,7 @@ To get started, we'll make a new empty project using node.
   - python (`setup.py` - not `pyproject.toml`) - I use it for this project, so it is probably adequate
   - nodejs - experimental - try it and let me know
   - gradle (kotlin DSL, `settings.gradle.kts`) - experimental - I am using it, but still with dev builds
+  - plain `VERSION` file - experimental - for repos with no build tool: a `VERSION` file at the repo root holding one semver line: `X.Y.Z-dev` during development (e.g. `1.0.0-dev`), `X.Y.Z` when released. It is only used when none of the types above match.
 
 Next, we'll walk through some common scenarios and see how to use this thing.
 
