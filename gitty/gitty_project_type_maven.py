@@ -2,6 +2,7 @@ from os import path
 from xml.etree import ElementTree
 
 from gitty import GittyProjectType
+from gitty.gitty_version_scheme import MavenSnapshotScheme
 
 
 # this is to make the xml in the pom retain comments...
@@ -13,6 +14,8 @@ class GittyMaven(GittyProjectType):
     pom_ns = 'http://maven.apache.org/POM/4.0.0'
     ns = {'pom': pom_ns}
 
+    version_scheme = MavenSnapshotScheme()
+
     def get_name(self):
         return 'maven'
 
@@ -23,72 +26,9 @@ class GittyMaven(GittyProjectType):
             context['project_file'] = 'pom.xml'
         return is_maven
 
-    def get_version_info(self, context):
-
+    def read_current_version(self, context):
         pom, pom_doc = self.read_pom()
-
-        current_version_tag = pom.find('pom:version', self.ns)
-        current_version = current_version_tag.text
-        context['current_version'] = current_version
-
-        context['hotfix'] = current_version in context['tags_on_commit']
-
-        if context['current_version'].endswith('-SNAPSHOT'):
-
-            # we're not on a release branch
-
-            context['release_version'] = context['current_version'][: -9]
-
-            # build the next version
-            release_version_split = context['release_version'].split(".")
-            if context['a_task']:
-                # we're on a task, so no release or stabilization is needed
-                context['new_stabilization_branch'] = None
-                context['new_release_branch'] = None
-                context['new_stabilization_version'] = None
-            else:
-                if context['is_stable']:
-                    # we're already on a stabilization branch, so this includes the full version
-                    context['new_stabilization_branch'] = '.'.join(release_version_split) + '/' + context['trunk']
-                    context['new_release_branch'] = '.'.join(release_version_split) + '/' + context['release_prefix']
-                    context['new_stabilization_version'] = '.'.join(release_version_split) + '.0-SNAPSHOT'
-                else:
-                    # we're not in a stabilization ecosystem - this will make one...
-                    context['new_stabilization_branch'] = '.'.join(release_version_split[:-1]) + '/' + context['trunk']
-                    context['new_release_branch'] = '.'.join(release_version_split[:-1]) + '/' + context['release_prefix']
-                    context['new_stabilization_version'] = '.'.join(release_version_split) + '-SNAPSHOT'
-
-            if context['is_stable']:
-                context['current_release_branch'] = '/'.join([
-                    context['branch_parts'][0],
-                    context['release_prefix']
-                ])
-            else:
-                # we're on THE master branch - so there is not a current release branch
-                context['current_release_branch'] = None
-
-            self.build_next_version_numbers(context, release_version_split)
-
-        else:
-            # this can happen when making a hotfix!
-
-            # we want to make a stabilization ecosystem from this commit...
-            context['release_version'] = context['current_version']
-
-            # build the next version
-            release_version_split = context['release_version'].split(".")
-
-            # we're on an actual release branch, so this includes the full version
-            context['new_release_branch'] = '.'.join(release_version_split) + '/' + context['release_prefix']
-            context['new_stabilization_branch'] = '.'.join(release_version_split) + '/' + context['trunk']
-            context['new_stabilization_version'] = '.'.join(release_version_split) + '.0-SNAPSHOT'
-
-            context['current_release_branch'] = '/'.join([
-                context['branch_parts'][0],
-                context['release_prefix']
-            ])
-
-            self.build_next_version_numbers(context, release_version_split)
+        return pom.find('pom:version', self.ns).text
 
     def bump_version_to(self, context, new_version):
         print('# setting pom version to "{}"'.format(new_version))
@@ -124,20 +64,3 @@ class GittyMaven(GittyProjectType):
         pom_doc = ElementTree.parse('pom.xml', parser)
         pom = pom_doc.getroot()
         return pom, pom_doc
-
-    @staticmethod
-    def build_next_version_numbers(context, release_version_split):
-        next_sub = str(int(release_version_split[2]) + 1)
-        next_min = str(int(release_version_split[1]) + 1)
-        patch_version = release_version_split.copy()
-        patch_version[2] = next_sub
-        context['next_master_version'] = '.'.join([
-            release_version_split[0],
-            next_min,
-            '0'
-        ]) + '-SNAPSHOT'
-        # we want to increment the last number, regardless of how many there are...
-        next_stable_version = release_version_split.copy()
-        next_stable_version[-1] = str(int(next_stable_version[-1]) + 1)
-        context['next_stable_version'] = '.'.join(next_stable_version) + '-SNAPSHOT'
-

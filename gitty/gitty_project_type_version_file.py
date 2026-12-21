@@ -1,16 +1,18 @@
-import re
 from os import path
 
 from gitty import GittyProjectType
+from gitty.gitty_version_scheme import SemverDevScheme
 
-DEV_SUFFIX = '-dev'
-VERSION_PATTERN = re.compile(r'^(\d+)\.(\d+)\.(\d+)(' + re.escape(DEV_SUFFIX) + r')?$')
+DEV_SUFFIX = SemverDevScheme.DEV_SUFFIX
+VERSION_PATTERN = SemverDevScheme.PATTERN
 
 
 class GittyVersionFile(GittyProjectType):
     # a plain VERSION file at the repo root holding one semver line - for repos with no
     # build tool. development versions are X.Y.Z-dev (a semver pre-release, so it sorts
     # before X.Y.Z); releases are plain X.Y.Z.
+
+    version_scheme = SemverDevScheme()
 
     def get_name(self):
         return 'version'
@@ -24,34 +26,8 @@ class GittyVersionFile(GittyProjectType):
             context['project_file'] = project_file
         return is_version_file
 
-    def get_version_info(self, context):
-        current_version = self.read_version(context['project_file'])
-        major, minor, patch = (int(part) for part in VERSION_PATTERN.match(current_version).groups()[:3])
-        context['current_version'] = current_version
-
-        # is this commit tagged? if so, someone may want to do a hotfix
-        context['hotfix'] = current_version in context['tags_on_commit']
-
-        context['release_version'] = '{}.{}.{}'.format(major, minor, patch)
-        context['next_stable_version'] = '{}.{}.{}{}'.format(major, minor, patch + 1, DEV_SUFFIX)
-        context['next_master_version'] = '{}.{}.0{}'.format(major, minor + 1, DEV_SUFFIX)
-
-        # a new stabilization ecosystem (x.y/<trunk> + x.y/<release_prefix>) is only cut from trunk
-        if context['the_master']:
-            stable_line = '{}.{}'.format(major, minor)
-            context['new_stabilization_branch'] = stable_line + '/' + context['trunk']
-            context['new_release_branch'] = stable_line + '/' + context['release_prefix']
-            context['new_stabilization_version'] = current_version
-        else:
-            context['new_stabilization_branch'] = None
-            context['new_release_branch'] = None
-            context['new_stabilization_version'] = None
-
-        # inside a stabilization ecosystem, releases go to that line's release branch
-        if context['is_stable']:
-            context['current_release_branch'] = context['branch_parts'][0] + '/' + context['release_prefix']
-        else:
-            context['current_release_branch'] = None
+    def read_current_version(self, context):
+        return self.read_version(context['project_file'])
 
     @staticmethod
     def read_version(project_file):

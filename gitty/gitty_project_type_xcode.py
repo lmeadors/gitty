@@ -1,9 +1,12 @@
 from os import path
 import plistlib
 from gitty import GittyProjectType
+from gitty.gitty_version_scheme import XcodeBundleScheme
 
 
 class GittyXCode(GittyProjectType):
+
+    version_scheme = XcodeBundleScheme()
 
     def get_name(self):
         return 'xcode'
@@ -21,47 +24,7 @@ class GittyXCode(GittyProjectType):
             major_minor = plist_data['CFBundleShortVersionString']
             patch = plist_data['CFBundleVersion']
 
-        patch_split = patch.split('.')
-        hotfix = len(patch_split) <= 1
-        context['hotfix'] = hotfix
-
-        major = int(major_minor.split('.')[0])
-        minor = int(major_minor.split('.')[1])
-        context['current_version'] = '.'.join([
-            major_minor,
-            patch
-        ])
-        context['release_version'] = '.'.join([
-            major_minor,
-            patch_split[0]
-        ])
-
-        context['new_release_branch'] = '/'.join([
-            major_minor,
-            context['release_prefix']
-        ])
-        context['new_stabilization_branch'] = '/'.join([
-            major_minor,
-            context['trunk']
-        ])
-
-        context['next_master_version'] = '.'.join([
-            str(major),
-            str(int(minor + 1)),
-            '0',
-            'dev'
-        ])
-
-        context['next_stable_version'] = '.'.join([
-            str(major),
-            str(int(minor)),
-            str(int(patch_split[0]) + 1),
-            'dev'
-        ])
-
-        # todo - this is sketchy at best...
-        context['new_stabilization_version'] = context['next_stable_version']
-        context['current_release_branch'] = context['new_release_branch']
+        context.update(self.version_scheme.compute_from_parts(major_minor, patch, context))
 
     def bump_version_to(self, context, new_version):
         # print('todo: set version to {} in {}'.format(new_version, context['project_file']))
