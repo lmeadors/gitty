@@ -65,6 +65,19 @@ class TestCommand(TestCase):
             setup({'git_api': NotARepoGitApi()})
         self.assertIn('not inside a git working tree', str(cm.exception.code))
 
+    def test_setup_exits_cleanly_in_a_repo_with_no_commits(self):
+        # this used to crash with KeyError: 'tags_on_commit'
+        class EmptyRepoGitApi(MockGitApi):
+            def is_inside_work_tree(self, context):
+                return True
+
+            def has_commits(self, context):
+                return False
+
+        with self.assertRaises(SystemExit) as cm:
+            setup({'git_api': EmptyRepoGitApi()})
+        self.assertIn('no commits yet', str(cm.exception.code))
+
 
 class TestResolveTrunk(TestCase):
 

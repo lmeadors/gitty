@@ -83,7 +83,8 @@ def command_setup(context):
         # be extra sure we don't change anything here...
         context['dry_run'] = True
 
-        print(Color.red_lt('current directory is not a git repository - set "dry_run=True"'))
+        print(Color.red_lt('unable to read the current branch - set "dry_run=True"'))
+        context['tags_on_commit'] = []
         # set the git branch info all to "None"
         for key in [
             'current_branch',
