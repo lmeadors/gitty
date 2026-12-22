@@ -21,6 +21,12 @@ class GitAPI:
         # inside .git/ or a bare repo, git succeeds but prints "false"
         return result.returncode == 0 and result.stdout.strip() == 'true'
 
+    def has_commits(self, context):
+        # False in a fresh repo before the first commit: HEAD names a branch that doesn't
+        # exist yet, so nothing that reads HEAD (branch, hash, tags) works. a silent probe,
+        # like is_inside_work_tree
+        return self._probe('git rev-parse --verify --quiet HEAD') is not None
+
     def get_default_branch(self, context):
         # best guess at this repo's trunk, or None if there's no clear answer:
         # 1. the remote's default branch (origin/HEAD), when it is known locally
