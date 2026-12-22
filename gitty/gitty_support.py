@@ -22,6 +22,10 @@ def setup(context):
     if not context['git_api'].is_inside_work_tree(context):
         sys.exit('gitty: not inside a git working tree - run it from a git repository')
 
+    # a fresh repo has no branch yet to read or branch from
+    if not context['git_api'].has_commits(context):
+        sys.exit('gitty: this repository has no commits yet - make a first commit, then run gitty again')
+
     grc_config = {
         'task_prefix': 'tasks',
         'release_prefix': 'releases'

@@ -22,8 +22,10 @@ class GittyTask(GittyCommand):
         if context['current_branch'] is None:
             return False
 
-        # don't make a task from a task.
-        return not context['a_task']
+        # don't make a task from a task, or from a release branch: tasks start from
+        # <trunk> or x.y/<trunk>, and x.y/<release_prefix> only receives merges
+        # (there, task_prefix is None, so the branch would be named "None<task name>")
+        return not context['a_task'] and not context['a_release']
 
     def do_it(self, context):
         # we need a task name - like 123234_some_task_name

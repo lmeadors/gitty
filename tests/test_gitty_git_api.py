@@ -180,3 +180,23 @@ class TestGetDefaultBranch(TestCase):
         self.git_command('update-ref', 'refs/remotes/origin/develop', 'HEAD')
         self.git_command('symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/develop')
         self.assertEqual('develop', self.git.get_default_branch({}))
+
+
+class TestHasCommits(TestCase):
+
+    def setUp(self):
+        self.original_cwd = os.getcwd()
+        os.chdir(tempfile.mkdtemp())
+        subprocess.run(['git', 'init', '-b', 'main'], check=True, capture_output=True)
+        self.git = GitAPI(CommandExecutor())
+
+    def tearDown(self):
+        os.chdir(self.original_cwd)
+
+    def test_false_before_the_first_commit(self):
+        self.assertFalse(self.git.has_commits({}))
+
+    def test_true_after_the_first_commit(self):
+        subprocess.run(['git', '-c', 'user.name=gitty', '-c', 'user.email=gitty@example.com',
+                        'commit', '--allow-empty', '-m', 'initial commit'], check=True, capture_output=True)
+        self.assertTrue(self.git.has_commits({}))
