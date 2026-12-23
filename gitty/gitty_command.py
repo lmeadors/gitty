@@ -220,10 +220,14 @@ class GittyCommand:
         return Color.blue_lt(line)
 
     @staticmethod
-    def execute_steps(steps, context):
+    def execute_steps(steps, context, stop_on_failure=False):
+        # returns an exit code when a failure stops the steps, otherwise None
         for step in steps:
             if context.get('continue', True):
                 step.execute(context, quiet=True)
+            if stop_on_failure and context.get('command_failed', False):
+                print(Color.red_lt('stopped: the last command failed, so the remaining steps were not run'))
+                return 1
 
     @staticmethod
     def describe_steps(steps, context):
@@ -289,6 +293,7 @@ class GittyCommand:
                 return subprocess.check_output(command)
             except subprocess.CalledProcessError as e:
                 print(Color.red_lt(str(e.output)))
+                context['command_failed'] = True
             # finished = output.split('\n')
             # for line in finished:
             #     print(line)
@@ -555,6 +560,12 @@ class GitCommandBump(CommandStep):
         return ['$ ' + ' '.join(description)]
 
     def execute(self, context, quiet):
+        # a version with no development suffix (node) can already be the release version, and
+        # git commit fails when there is nothing to commit
+        if not context['dry_run'] and subprocess.run(['git', 'diff', '--cached', '--quiet']).returncode == 0:
+            print('nothing to commit: the version is already {}'.format(context[self.version_name]))
+            return
+
         parts = []
         for part in self.command_parts:
             if '{}' in part:

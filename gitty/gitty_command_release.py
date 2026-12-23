@@ -62,9 +62,9 @@ class GittyRelease(GittyCommand):
         if context['current_branch'] is None:
             return False
 
-        # don't create a release from a task branch, or from a release branch: releases
-        # are snapped from <trunk> or x.y/<trunk>, which merge into x.y/<release_prefix>
-        return not context['a_task'] and not context['a_release']
+        # releases are snapped from <trunk> or x.y/<trunk>, which merge into
+        # x.y/<release_prefix>: any other branch has no release branch to use
+        return context['a_master'] and not context['a_task'] and not context['a_release']
 
     def get_description(self, context):
         if context['the_master']:
@@ -74,6 +74,6 @@ class GittyRelease(GittyCommand):
 
     def do_it(self, context):
         if context['the_master']:
-            GittyCommand.execute_steps(self._steps_from_master, context)
+            return GittyCommand.execute_steps(self._steps_from_master, context, stop_on_failure=True)
         else:
-            GittyCommand.execute_steps(self._steps_from_point, context)
+            return GittyCommand.execute_steps(self._steps_from_point, context, stop_on_failure=True)
